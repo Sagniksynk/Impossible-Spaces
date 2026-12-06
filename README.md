@@ -6,7 +6,7 @@ Unity **6000.6.5f1** · C# · Universal Render Pipeline **17.6.0** · Windows x6
 
 ![Purple portal frames repeating down the Endless Hall, with a glowing cube in the foreground](Docs/media/endless-hall-cover.webp)
 
-[Gameplay](#gameplay) · [Play from source](#play-from-source) · [Portal systems](#portal-systems) · [Tests](#tests) · [Benchmark](#benchmark)
+[Gameplay](#gameplay) · [The math behind the portals](#the-math-behind-the-portals) · [Play from source](#play-from-source) · [Portal systems](#portal-systems) · [Tests](#tests) · [Benchmark](#benchmark)
 
 ## Gameplay
 
@@ -58,6 +58,19 @@ Unity **6000.6.5f1** · C# · Universal Render Pipeline **17.6.0** · Windows x6
 </table>
 
 </details>
+
+## The math behind the portals
+
+Inside each room, the game uses **Euclidean geometry**. Distances and angles work as expected. A portal makes two separate doorway openings behave like a shared threshold. A useful model is a *quotient space*. Join opposite edges of a flat strip and a straight path along it can loop back to its start. That is the sense in which the layout feels non-Euclidean. [Michael Hitchman, *Quotient Spaces*](https://mphitchman.com/geometry/section7-7.html)
+
+| Chamber | Mathematical idea | How it shows up in play |
+| --- | --- | --- |
+| **The Closet** | **Boundary identification** joins two separately modelled spaces. | The wardrobe opening leads into a full-size hall. The hall keeps its dimensions, and the same cube fits through the doorway in both directions. |
+| **The Turning House** | **Rigid transforms** rotate the sphere's velocity at each doorway. Local gravity then determines how the sphere falls. | The dotted preview follows the two portal crossings and shows where the sphere will land in the sideways room. |
+| **The Infinite Chamber** | **Reflection and ray mapping** build a path from straight segments. | A mirror inside the prism turns the beam. Each portal maps the hit point and direction to the next room. |
+| **The Endless Hall** | **A periodic direction** makes the far end of a corridor adjacent to its near end. | The end portals sit 24 m apart. Crossing one brings you out at the other with your heading intact. A separate doorway flips your up axis onto the ceiling. |
+
+The same `MapPose` function places the camera seen through a portal and transfers a body through it. Each map is a rotation and a translation, so it preserves distances and angles. A rigidbody's linear and angular velocities rotate without the translation. The result is that the doorway view, the walk through it, and the throw preview agree on where the exit is. [Transform code](Assets/Scripts/Portals/PortalTransformUtility.cs) · [Equations and walkthrough](Docs/ARCHITECTURE.md#the-frame-convention) · [Lynch and Park, *Modern Robotics*](https://modernrobotics.northwestern.edu/nu-gm-book-resource/3-3-1-homogeneous-transformation-matrices/)
 
 ## Play from source
 
